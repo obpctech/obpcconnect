@@ -73,6 +73,8 @@ export const userRepository = {
       );
     }
 
+    if (!data) return null;
+
     return toDomain(data);
   },
 

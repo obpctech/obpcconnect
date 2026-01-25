@@ -24,14 +24,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const navItems = [
+const adminItems = [
   { href: "/admin/visits/today", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/visits", label: "Visitantes", icon: ClipboardList },
   { href: "/admin/users", label: "Usuários", icon: Users },
   { href: "/register", label: "Registrar", icon: UserPlus },
 ];
 
-export const AdminNav = () => {
+const stickerItems = [
+  { href: "/visits", label: "Visitas", icon: ClipboardList },
+  { href: "/register", label: "Registrar", icon: UserPlus },
+];
+
+export const UnifiedSidebar = () => {
   const pathname = usePathname();
   const { user, signOut } = useAuth();
 
@@ -43,6 +48,8 @@ export const AdminNav = () => {
       .join("")
       .toUpperCase();
   };
+
+  const navItems = user?.role === UserRole.ADMIN ? adminItems : stickerItems;
 
   return (
     <>
@@ -107,16 +114,28 @@ export const AdminNav = () => {
       </aside>
 
       {/* Mobile Header */}
-      <header className="md:hidden fixed top-0 left-0 right-0 h-12 bg-background z-50 flex items-center justify-between px-3">
+      <header className="md:hidden fixed top-0 left-0 right-0 h-12 bg-background z-50 flex items-center justify-between px-3 border-b">
         <h1 className="text-base font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
           OBPC Connect
         </h1>
         <div className="flex items-center gap-1">
-          <Link href="/visits">
-            <Button variant="ghost" size="sm" className="h-8 px-2">
-              <ClipboardList className="h-4 w-4 text-muted-foreground" />
-            </Button>
-          </Link>
+          <div className="mr-2">
+            {user?.role === UserRole.ADMIN && (
+              <Link href="/admin/visits">
+                <Button variant="ghost" size="sm" className="h-8 px-2">
+                  <ClipboardList className="h-4 w-4 text-muted-foreground" />
+                </Button>
+              </Link>
+            )}
+            {user?.role !== UserRole.ADMIN && (
+              <Link href="/visits">
+                <Button variant="ghost" size="sm" className="h-8 px-2">
+                  <ClipboardList className="h-4 w-4 text-muted-foreground" />
+                </Button>
+              </Link>
+            )}
+          </div>
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -140,12 +159,14 @@ export const AdminNav = () => {
                 </p>
               </div>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/admin/visits/today" className="cursor-pointer">
-                  <Shield className="mr-2 h-4 w-4" />
-                  Área Admin
-                </Link>
-              </DropdownMenuItem>
+              {user?.role === UserRole.ADMIN && (
+                <DropdownMenuItem asChild>
+                  <Link href="/admin/visits/today" className="cursor-pointer">
+                    <Shield className="mr-2 h-4 w-4" />
+                    Área Admin
+                  </Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link href="/profile" className="cursor-pointer">

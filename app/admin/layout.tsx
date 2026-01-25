@@ -4,7 +4,6 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { UserRole } from "@/connectobpc/users/models/user.model";
 import { Loader2 } from "lucide-react";
 import { redirect } from "next/navigation";
-import { AdminNav } from "@/components/admin/AdminNav";
 
 export default function AdminLayout({
   children,
@@ -29,11 +28,5 @@ export default function AdminLayout({
     redirect("/");
   }
 
-  return (
-    <div className="min-h-dvh bg-background">
-      <AdminNav />
-      {/* Main content area */}
-      <main className="md:pl-64 pt-12 md:pt-0 pb-14 md:pb-0">{children}</main>
-    </div>
-  );
+  return <>{children}</>;
 }

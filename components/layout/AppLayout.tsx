@@ -1,9 +1,8 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { ReactNode } from "react";
 import { useAuth } from "@/components/providers/auth-provider";
-import { Navbar } from "@/components/layout/Navbar";
+import { UnifiedSidebar } from "@/components/layout/UnifiedSidebar";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -11,17 +10,15 @@ interface AppLayoutProps {
 
 export const AppLayout = ({ children }: AppLayoutProps) => {
   const { user } = useAuth();
-  const pathname = usePathname();
-  const isAdmin = pathname?.startsWith("/admin");
 
-  if (isAdmin) {
+  if (!user) {
     return <>{children}</>;
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      {user && <Navbar />}
-      <main className="flex-1 flex flex-col">{children}</main>
+    <div className="min-h-dvh bg-background">
+      <UnifiedSidebar />
+      <main className="md:pl-64 pt-12 md:pt-0 pb-14 md:pb-0">{children}</main>
     </div>
   );
 };
