@@ -84,7 +84,7 @@ export default function TodayDashboardPage() {
   }).format(new Date());
 
   return (
-    <div className="p-3 md:p-6 space-y-4 md:space-y-6">
+    <div className="p-4 md:p-6 space-y-4 md:space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-xl md:text-2xl font-bold">Dashboard</h1>
@@ -94,71 +94,71 @@ export default function TodayDashboardPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total de Visitas
-            </CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+            <CardTitle className="text-sm font-medium">Total</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
+          <CardContent className="p-4 pt-0">
+            <div className="text-xl md:text-2xl font-bold">
               {isLoading ? "-" : stats.total}
             </div>
-            <p className="text-xs text-muted-foreground">registradas hoje</p>
+            <p className="text-xs text-muted-foreground">registradas</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
             <CardTitle className="text-sm font-medium">1ª Visita</CardTitle>
             <UserPlus className="h-4 w-4 text-blue-500" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600">
+          <CardContent className="p-4 pt-0">
+            <div className="text-xl md:text-2xl font-bold text-blue-600">
               {isLoading ? "-" : stats.first}
             </div>
-            <p className="text-xs text-muted-foreground">novos visitantes</p>
+            <p className="text-xs text-muted-foreground">novos</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
             <CardTitle className="text-sm font-medium">2ª Visita</CardTitle>
             <UserCheck className="h-4 w-4 text-amber-500" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-amber-600">
+          <CardContent className="p-4 pt-0">
+            <div className="text-xl md:text-2xl font-bold text-amber-600">
               {isLoading ? "-" : stats.second}
             </div>
-            <p className="text-xs text-muted-foreground">retornaram</p>
+            <p className="text-xs text-muted-foreground">retorno</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
             <CardTitle className="text-sm font-medium">3ª+ Visita</CardTitle>
             <Award className="h-4 w-4 text-green-500" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">
+          <CardContent className="p-4 pt-0">
+            <div className="text-xl md:text-2xl font-bold text-green-600">
               {isLoading ? "-" : stats.thirdPlus}
             </div>
-            <p className="text-xs text-muted-foreground">candidatos a membro</p>
+            <p className="text-xs text-muted-foreground">membros</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Visits List */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Calendar className="h-5 w-5" />
-            Visitas de Hoje
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+      <Card className="border-none shadow-none bg-transparent md:border md:shadow-sm md:bg-card">
+        <div className="sticky top-12 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 py-2 md:static md:bg-transparent md:p-0">
+          <CardHeader className="px-0 md:px-6">
+            <CardTitle className="flex items-center gap-2">
+              <Calendar className="h-5 w-5" />
+              Visitas de Hoje
+            </CardTitle>
+          </CardHeader>
+        </div>
+        <CardContent className="px-0 md:px-6">
           {isLoading && (
             <div className="flex justify-center py-8">
               <Loader2 className="h-6 w-6 animate-spin text-primary" />
@@ -184,11 +184,16 @@ export default function TodayDashboardPage() {
                 {sortedVisits.map((visit) => (
                   <div
                     key={visit.id}
-                    className="rounded-lg border bg-card p-4 space-y-2"
+                    className="rounded-lg border bg-card p-4 space-y-2 shadow-sm"
                   >
                     <div className="flex items-start justify-between">
-                      <div>
-                        <p className="font-medium">{visit.visitor.name}</p>
+                      <div className="min-w-0 flex-1 mr-2">
+                        <p
+                          className="font-medium truncate"
+                          title={visit.visitor.name}
+                        >
+                          {visit.visitor.name}
+                        </p>
                         <p className="text-sm text-muted-foreground flex items-center gap-1">
                           <Phone className="h-3 w-3" />
                           {formatPhone(visit.visitor.phone)}
@@ -199,8 +204,8 @@ export default function TodayDashboardPage() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">
-                        Sticker: {visit.sticker.name}
+                      <span className="text-muted-foreground text-xs">
+                        {visit.sticker.name}
                       </span>
                       <span className="flex items-center gap-1 text-muted-foreground">
                         <Calendar className="h-3 w-3" />
@@ -212,7 +217,7 @@ export default function TodayDashboardPage() {
               </div>
 
               {/* Desktop Table Layout */}
-              <div className="hidden md:block rounded-md border">
+              <div className="hidden md:block rounded-md border text-card-foreground bg-card">
                 <Table>
                   <TableHeader>
                     <TableRow>

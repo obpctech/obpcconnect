@@ -30,10 +30,10 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <AdminNav />
       {/* Main content area */}
-      <main className="md:pl-64 pt-3 md:pt-0 pb-14 md:pb-0">{children}</main>
+      <main className="md:pl-64 pt-12 md:pt-0 pb-14 md:pb-0">{children}</main>
     </div>
   );
 }

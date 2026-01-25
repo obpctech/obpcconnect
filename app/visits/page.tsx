@@ -144,8 +144,13 @@ const VisitsPage = () => {
                       className="rounded-lg border bg-card p-4 space-y-3"
                     >
                       <div className="flex items-start justify-between">
-                        <div>
-                          <p className="font-medium">{visit.visitor.name}</p>
+                        <div className="min-w-0 flex-1 mr-2">
+                          <p
+                            className="font-medium truncate"
+                            title={visit.visitor.name}
+                          >
+                            {visit.visitor.name}
+                          </p>
                           <p className="text-sm text-muted-foreground flex items-center gap-1">
                             <Phone className="h-3 w-3" />
                             {formatPhone(visit.visitor.phone)}

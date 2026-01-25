@@ -189,8 +189,13 @@ export default function AdminVisitsPage() {
                     onClick={() => handleViewVisitor(visitor)}
                   >
                     <div className="flex items-start justify-between">
-                      <div>
-                        <p className="font-medium">{visitor.name}</p>
+                      <div className="min-w-0 flex-1 mr-2">
+                        <p
+                          className="font-medium truncate"
+                          title={visitor.name}
+                        >
+                          {visitor.name}
+                        </p>
                         <p className="text-sm text-muted-foreground flex items-center gap-1">
                           <Phone className="h-3 w-3" />
                           {formatPhone(visitor.phone)}

@@ -166,6 +166,7 @@ export const VisitorForm = () => {
                   <FormControl>
                     <Input
                       placeholder="(11) 99999-9999"
+                      type="tel"
                       value={field.value}
                       onChange={(e) => {
                         const formatted = formatPhone(e.target.value);
