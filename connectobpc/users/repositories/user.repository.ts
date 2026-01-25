@@ -58,16 +58,19 @@ export const userRepository = {
       .from("users")
       .select("*")
       .eq("email", email)
-      .single();
+      .maybeSingle();
 
     if (error) {
-      if (error.code === "PGRST116") {
-        return null;
-      }
-      throw new DatabaseError("Failed to fetch user by email", {
-        email,
-        error: error.message,
-      });
+      console.error("Supabase error in findByEmail:", error);
+      throw new DatabaseError(
+        `Failed to fetch user by email: ${error.message} (${error.code})`,
+        {
+          email,
+          originalError: error,
+          code: error.code,
+          details: error.details,
+        },
+      );
     }
 
     return toDomain(data);

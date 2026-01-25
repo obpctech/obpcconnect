@@ -83,7 +83,7 @@ export default function AdminVisitsPage() {
 
     return visitors.filter((visitor) => {
       const nameMatch = visitor.name.toLowerCase().includes(textQuery);
-      const phoneMatch = visitor.phone.includes(query);
+      const phoneMatch = query.length > 0 && visitor.phone.includes(query);
       return nameMatch || phoneMatch;
     });
   }, [visitors, searchQuery]);

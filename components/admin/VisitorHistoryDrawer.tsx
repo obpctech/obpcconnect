@@ -66,7 +66,7 @@ export const VisitorHistoryDrawer = ({
               >
                 <div className="flex items-center gap-3">
                   <span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary text-sm font-medium">
-                    {visitor.visitCount - index}ª
+                    {index + 1}ª
                   </span>
                   <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                     <Calendar className="h-3.5 w-3.5" />

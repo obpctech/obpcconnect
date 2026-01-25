@@ -97,7 +97,17 @@ export const GET = async (request: Request) => {
       }
     }
 
-    const groupedVisitors = Array.from(visitorMap.values()).sort(
+    const groupedVisitors = Array.from(visitorMap.values());
+
+    // Sort visits for each visitor by date ascending (oldest first)
+    groupedVisitors.forEach((visitor) => {
+      visitor.visits.sort(
+        (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
+      );
+    });
+
+    // Sort visitors by their most recent visit (descending)
+    groupedVisitors.sort(
       (a, b) => b.lastVisitAt.getTime() - a.lastVisitAt.getTime(),
     );
 

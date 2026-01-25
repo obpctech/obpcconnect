@@ -12,6 +12,7 @@ export const GET = async () => {
     const users = await userRepository.findAll();
     return NextResponse.json(users);
   } catch (error) {
+    console.error("Error fetching users", error);
     if (error instanceof AbstractError) {
       return NextResponse.json(
         { error: error.message, code: error.code, context: error.context },
@@ -45,6 +46,7 @@ export const POST = async (request: Request) => {
 
     return NextResponse.json(user, { status: 201 });
   } catch (error) {
+    console.error("Error creating user", error);
     if (error instanceof AbstractError) {
       const status = error.code === "VALIDATION_ERROR" ? 400 : 500;
       return NextResponse.json(

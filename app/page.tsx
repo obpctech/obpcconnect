@@ -10,6 +10,14 @@ const HomePage = () => {
   const router = useRouter();
 
   useEffect(() => {
+    // Check if we have an auth code in the URL (bounce from Supabase)
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    if (code) {
+      router.push(`/auth/callback?code=${code}&next=/register`);
+      return;
+    }
+
     if (!isLoading) {
       if (user) {
         router.push("/register");

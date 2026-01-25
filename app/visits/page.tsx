@@ -59,7 +59,8 @@ const VisitsPage = () => {
 
     return visits.filter((visit) => {
       const nameMatch = visit.visitor.name.toLowerCase().includes(textQuery);
-      const phoneMatch = visit.visitor.phone.includes(query);
+      const phoneMatch =
+        query.length > 0 && visit.visitor.phone.includes(query);
       return nameMatch || phoneMatch;
     });
   }, [visits, searchQuery]);

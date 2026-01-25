@@ -123,14 +123,6 @@ const LoginPage = () => {
               </Button>
             </form>
           </Form>
-          <div className="mt-4 text-center">
-            <Link
-              href="/login/otp"
-              className="text-sm text-muted-foreground hover:text-primary"
-            >
-              Entrar com código via e-mail
-            </Link>
-          </div>
         </CardContent>
       </Card>
     </div>

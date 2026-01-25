@@ -14,6 +14,16 @@ export interface PasswordResetTokenPayload {
   expiresAt: number;
 }
 
+export interface LoginOtpTokenPayload {
+  userId: string;
+  email: string;
+  codeHash: string;
+  type: "login_otp";
+  expiresAt: number;
+}
+
+export type TokenPayload = PasswordResetTokenPayload | LoginOtpTokenPayload;
+
 /**
  * Generates a 6-digit numeric verification code
  */
@@ -26,6 +36,19 @@ const generateVerificationCode = (): string => {
  */
 const hashCode = (code: string): string => {
   return crypto.createHash("sha256").update(code).digest("hex");
+};
+
+const createToken = (
+  payload: TokenPayload,
+): { token: string; code: string } => {
+  const payloadString = JSON.stringify(payload);
+  const hmac = crypto.createHmac("sha256", TOKEN_SECRET);
+  hmac.update(payloadString);
+  const signature = hmac.digest("hex");
+
+  const token =
+    Buffer.from(payloadString).toString("base64url") + "." + signature;
+  return { token, code: "" };
 };
 
 /**
@@ -49,23 +72,34 @@ export const generatePasswordResetToken = (
     expiresAt,
   };
 
-  const payloadString = JSON.stringify(payload);
-  const hmac = crypto.createHmac("sha256", TOKEN_SECRET);
-  hmac.update(payloadString);
-  const signature = hmac.digest("hex");
+  const { token } = createToken(payload);
+  return { token, code };
+};
 
-  const token =
-    Buffer.from(payloadString).toString("base64url") + "." + signature;
+export const generateLoginOtpToken = (
+  userId: string,
+  email: string,
+): { token: string; code: string } => {
+  const expiresAt = Date.now() + PASSWORD_RESET_EXPIRY_MINUTES * 60 * 1000;
+  const code = generateVerificationCode();
+  const codeHash = hashCode(code);
+
+  const payload: LoginOtpTokenPayload = {
+    userId,
+    email,
+    codeHash,
+    type: "login_otp",
+    expiresAt,
+  };
+
+  const { token } = createToken(payload);
   return { token, code };
 };
 
 /**
- * Verifies a password reset token (signature and expiry only).
- * Used for the final reset step after code has been verified.
+ * Verifies a token (signature and expiry only).
  */
-export const verifyPasswordResetToken = (
-  token: string,
-): PasswordResetTokenPayload | null => {
+export const verifyToken = (token: string): TokenPayload | null => {
   try {
     const [payloadBase64, signature] = token.split(".");
 
@@ -76,12 +110,7 @@ export const verifyPasswordResetToken = (
     const payloadString = Buffer.from(payloadBase64, "base64url").toString(
       "utf-8",
     );
-    const payload: PasswordResetTokenPayload = JSON.parse(payloadString);
-
-    // Verify this is a password reset token
-    if (payload.type !== "password_reset") {
-      return null;
-    }
+    const payload: TokenPayload = JSON.parse(payloadString);
 
     // Verify signature
     const hmac = crypto.createHmac("sha256", TOKEN_SECRET);
@@ -99,9 +128,25 @@ export const verifyPasswordResetToken = (
 
     return payload;
   } catch (error) {
-    console.error("Error verifying password reset token:", error);
+    console.error("Error verifying token:", error);
     return null;
   }
+};
+
+export const verifyPasswordResetToken = (
+  token: string,
+): PasswordResetTokenPayload | null => {
+  const payload = verifyToken(token);
+  if (!payload || payload.type !== "password_reset") return null;
+  return payload as PasswordResetTokenPayload;
+};
+
+export const verifyLoginOtpToken = (
+  token: string,
+): LoginOtpTokenPayload | null => {
+  const payload = verifyToken(token);
+  if (!payload || payload.type !== "login_otp") return null;
+  return payload as LoginOtpTokenPayload;
 };
 
 /**
@@ -113,6 +158,25 @@ export const verifyPasswordResetCode = (
   code: string,
 ): PasswordResetTokenPayload | null => {
   const payload = verifyPasswordResetToken(token);
+
+  if (!payload) {
+    return null;
+  }
+
+  // Hash the input code and compare with the stored hash
+  const inputCodeHash = hashCode(code);
+  if (inputCodeHash !== payload.codeHash) {
+    return null;
+  }
+
+  return payload;
+};
+
+export const verifyLoginOtpCode = (
+  token: string,
+  code: string,
+): LoginOtpTokenPayload | null => {
+  const payload = verifyLoginOtpToken(token);
 
   if (!payload) {
     return null;
