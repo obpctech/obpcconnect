@@ -15,6 +15,7 @@ export class ResetPasswordAction {
     const payload = verifyPasswordResetToken(resetToken);
 
     if (!payload) {
+      console.error("Invalid or expired reset token");
       throw new ValidationError("Invalid or expired reset token", {});
     }
 
