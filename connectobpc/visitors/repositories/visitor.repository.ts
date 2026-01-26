@@ -1,5 +1,9 @@
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { Visitor, CreateVisitorInput } from "../models/visitor.model";
+import {
+  Visitor,
+  CreateVisitorInput,
+  UpdateVisitorInput,
+} from "../models/visitor.model";
 import { DatabaseError } from "@/connectobpc/errors";
 
 interface RawVisitorRow {
@@ -59,6 +63,24 @@ export const visitorRepository = {
     return toDomain(data);
   },
 
+  search: async (query: string): Promise<Visitor[]> => {
+    const { data, error } = await supabaseAdmin
+      .from("visitors")
+      .select("*")
+      .or(`name.ilike.%${query}%,phone.ilike.%${query}%`)
+      .limit(10)
+      .order("name", { ascending: true });
+
+    if (error) {
+      throw new DatabaseError("Failed to search visitors", {
+        query,
+        error: error.message,
+      });
+    }
+
+    return data.map(toDomain);
+  },
+
   findAll: async (): Promise<Visitor[]> => {
     const { data, error } = await supabaseAdmin
       .from("visitors")
@@ -91,10 +113,13 @@ export const visitorRepository = {
     return toDomain(data);
   },
 
-  update: async (id: string, { name }: { name: string }): Promise<Visitor> => {
+  update: async (
+    id: string,
+    { name, phone }: UpdateVisitorInput,
+  ): Promise<Visitor> => {
     const { data, error } = await supabaseAdmin
       .from("visitors")
-      .update({ name })
+      .update({ name, phone })
       .eq("id", id)
       .select()
       .single();

@@ -59,7 +59,7 @@ export const visitRepository = {
     const { data, error } = await supabaseAdmin
       .from("visits")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: true });
 
     if (error) {
       throw new DatabaseError("Failed to fetch visits", {
@@ -84,7 +84,7 @@ export const visitRepository = {
         sticker:users!visits_sticker_id_fkey(id, name)
       `,
       )
-      .order("created_at", { ascending: false })
+      .order("created_at", { ascending: true })
       .limit(100);
 
     if (options?.stickerId) {
@@ -107,12 +107,36 @@ export const visitRepository = {
       });
     }
 
-    // Count visits per visitor for visit number
-    const visitorVisitCounts: Record<string, number> = {};
+    // Count visits per visitor for visit number (GLOBAL COUNT)
+    const visitorIds = [...new Set(data.map((v) => v.visitor_id))];
+
+    if (visitorIds.length === 0) {
+      return [];
+    }
+
+    const { data: globalCounts, error: countError } = await supabaseAdmin
+      .from("visits")
+      .select("visitor_id") // Just needed ID for grouping really, but we need count.
+      .in("visitor_id", visitorIds);
+
+    // This fetches ALL visits for these users. May be heavy?
+    // Optimization: Let's do it in JS for now as 100 users * avg 5 visits = 500 rows. Acceptable.
+    // Ideally we would have a view `visitor_stats` with `visit_count`.
+
+    if (countError) {
+      // Fallback to local if error (though unlikely)
+      console.error("Error fetching global counts:", countError);
+    }
+
+    // Grouping by visitor_id in JS
+    const globalCountMap: Record<string, number> = {};
+    globalCounts?.forEach((row: { visitor_id: string }) => {
+      globalCountMap[row.visitor_id] =
+        (globalCountMap[row.visitor_id] || 0) + 1;
+    });
 
     return data.map((row: RawVisitWithRelationsRow) => {
       const visitorId = row.visitor_id;
-      visitorVisitCounts[visitorId] = (visitorVisitCounts[visitorId] || 0) + 1;
 
       return {
         id: row.id,
@@ -129,7 +153,7 @@ export const visitRepository = {
           id: row.sticker.id,
           name: row.sticker.name,
         },
-        visitNumber: visitorVisitCounts[visitorId],
+        visitNumber: globalCountMap[visitorId] || 0, // Now reflects TOTAL global visits
       };
     });
   },

@@ -39,3 +39,36 @@ export const getGroupedVisitorsQuery = (
     queryFn: () => fetchGroupedVisitors(options),
   });
 };
+
+const updateVisitor = async ({
+  id,
+  data,
+}: {
+  id: string;
+  data: { name?: string; phone?: string };
+}) => {
+  const response = await fetchWithAuth(`/api/visitors/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || "Falha ao atualizar visitante");
+  }
+
+  return response.json();
+};
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+export const useUpdateVisitorMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateVisitor,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: visitorKeys.all });
+    },
+  });
+};

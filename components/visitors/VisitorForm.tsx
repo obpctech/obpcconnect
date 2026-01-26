@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, UserPlus, Check, ChevronsUpDown } from "lucide-react";
+import { Loader2, UserPlus, Check, ChevronsUpDown, Search } from "lucide-react";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { getStickersQuery } from "@/app/queries/users/users.queries";
@@ -44,6 +44,8 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { VisitorSuccess } from "./VisitorSuccess";
+import { VisitorSearchDialog } from "./VisitorSearchDialog";
+import { Visitor } from "@/connectobpc/visitors/models/visitor.model";
 
 const formatPhone = (value: string): string => {
   const digits = value.replace(/\D/g, "").slice(0, 11);
@@ -138,7 +140,28 @@ export const VisitorForm = () => {
           <UserPlus className="h-5 w-5" />
           Registrar Visita
         </CardTitle>
-        <CardDescription>Informe os dados do visitante</CardDescription>
+        <CardDescription className="flex items-center justify-center gap-2">
+          <span>Informe os dados do visitante ou</span>
+          <VisitorSearchDialog
+            onSelect={(visitor: Visitor) => {
+              form.setValue("name", visitor.name);
+              // Ensure phone is formatted to match schema validation (e.g. (11) 99999-9999)
+              const formattedPhone = formatPhone(visitor.phone);
+              form.setValue("phone", formattedPhone);
+              form.handleSubmit(onSubmit)();
+            }}
+            trigger={
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-7 px-2 gap-2 text-xs"
+              >
+                <Search className="h-3 w-3" />
+                Buscar
+              </Button>
+            }
+          />
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>

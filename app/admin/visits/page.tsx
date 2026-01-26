@@ -30,8 +30,14 @@ import { VisitorHistoryDrawer } from "@/components/admin/VisitorHistoryDrawer";
 const ITEMS_PER_PAGE = 10;
 
 const formatPhone = (phone: string) => {
-  if (phone.length !== 11) return phone;
-  return `(${phone.slice(0, 2)}) ${phone.slice(2, 7)}-${phone.slice(7)}`;
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length === 10) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  }
+  if (digits.length === 11) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  }
+  return phone;
 };
 
 const formatDate = (date: Date | string) => {
@@ -61,8 +67,9 @@ export default function AdminVisitsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [selectedVisitor, setSelectedVisitor] =
-    useState<VisitorWithStats | null>(null);
+  const [selectedVisitorId, setSelectedVisitorId] = useState<string | null>(
+    null,
+  );
 
   const {
     data: visitors,
@@ -72,6 +79,10 @@ export default function AdminVisitsPage() {
     startDate: startDate ? `${startDate}T00:00:00` : undefined,
     endDate: endDate ? `${endDate}T23:59:59` : undefined,
   });
+
+  const selectedVisitor = useMemo(() => {
+    return visitors?.find((v) => v.id === selectedVisitorId) || null;
+  }, [visitors, selectedVisitorId]);
 
   // Filter visitors by name or phone
   const filteredVisitors = useMemo(() => {
@@ -101,7 +112,7 @@ export default function AdminVisitsPage() {
   };
 
   const handleViewVisitor = (visitor: VisitorWithStats) => {
-    setSelectedVisitor(visitor);
+    setSelectedVisitorId(visitor.id);
     setDrawerOpen(true);
   };
 

@@ -64,6 +64,7 @@ export const GET = async (request: Request) => {
 
     return NextResponse.json(visits);
   } catch (error) {
+    console.error("Error fetching visits:", error);
     if (error instanceof AbstractError) {
       return NextResponse.json(
         { error: error.message, code: error.code, context: error.context },
